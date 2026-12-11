@@ -1,0 +1,17 @@
+{
+  "item.betterdifficulty.angler_treasure_bag": "Angler-Schatzbeutel",
+  "item.betterdifficulty.elder_guardian_treasure_bag": "Schatzbeutel des Alten Wächters",
+  "item.betterdifficulty.ender_dragon_treasure_bag": "Enderdrachen-Schatzbeutel",
+  "item.betterdifficulty.pillager_treasure_bag": "Plünderer-Schatzbeutel",
+  "item.betterdifficulty.warden_treasure_bag": "Wärter-Schatzbeutel",
+  "item.betterdifficulty.wither_treasure_bag": "Wither-Schatzbeutel",
+  "item.betterdifficulty.elder_treasure_bag": "Elder-Schatzbeutel",
+  "item.betterdifficulty.treasure_bag.progress": "Sammlungsfortschritt: %s/%s",
+  "item.betterdifficulty.treasure_bag.progress_unknown": "Sammlungsfortschritt: unbekannt",
+  "text.bloodmoon.notify": "Der Blutmond steigt auf...",
+  "text.bloodmoon.nosleep": "Du fühlst dich nicht müde genug, um zu schlafen...",
+  "text.bloodmoon.force": "In der nächsten Nacht wird ein Blutmond erscheinen",
+  "text.bloodmoon.stop": "Der Blutmond wurde gestoppt",
+  "betterdifficulty.blood_moon.started": "Blutmond steigt auf...",
+  "betterdifficulty.blood_moon.ended": "Der Blutmond verblasst."
+}

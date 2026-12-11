@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "net.taczer.betterdifficulty.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "MixinServerLevel"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

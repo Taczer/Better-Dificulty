@@ -1,0 +1,15 @@
+﻿{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:nether_star" },
+        { "type": "minecraft:item", "name": "minecraft:blaze_rod" },
+        { "type": "minecraft:item", "name": "minecraft:coal" }
+      ]
+    }
+  ]
+}
+
+

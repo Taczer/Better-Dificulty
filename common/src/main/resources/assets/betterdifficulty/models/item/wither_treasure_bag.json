@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "betterdifficulty:item/wither_treasure_bag"
+  }
+}

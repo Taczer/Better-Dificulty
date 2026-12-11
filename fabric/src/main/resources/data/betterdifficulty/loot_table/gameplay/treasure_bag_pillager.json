@@ -1,0 +1,15 @@
+﻿{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:emerald" },
+        { "type": "minecraft:item", "name": "minecraft:crossbow" },
+        { "type": "minecraft:item", "name": "minecraft:arrow" }
+      ]
+    }
+  ]
+}
+
+

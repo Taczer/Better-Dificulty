@@ -1,0 +1,15 @@
+﻿{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:prismarine_crystals" },
+        { "type": "minecraft:item", "name": "minecraft:sponge" },
+        { "type": "minecraft:item", "name": "minecraft:nautilus_shell" }
+      ]
+    }
+  ]
+}
+
+

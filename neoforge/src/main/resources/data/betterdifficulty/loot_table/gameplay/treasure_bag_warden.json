@@ -1,0 +1,15 @@
+﻿{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:echo_shard" },
+        { "type": "minecraft:item", "name": "minecraft:sculk" },
+        { "type": "minecraft:item", "name": "minecraft:sculk_catalyst" }
+      ]
+    }
+  ]
+}
+
+

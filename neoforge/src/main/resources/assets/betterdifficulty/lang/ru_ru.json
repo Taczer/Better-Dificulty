@@ -1,0 +1,17 @@
+{
+  "item.betterdifficulty.angler_treasure_bag": "Мешок сокровищ рыбака",
+  "item.betterdifficulty.elder_guardian_treasure_bag": "Мешок сокровищ древнего стража",
+  "item.betterdifficulty.ender_dragon_treasure_bag": "Мешок сокровищ эндер-дракона",
+  "item.betterdifficulty.pillager_treasure_bag": "Мешок сокровищ разбойников",
+  "item.betterdifficulty.warden_treasure_bag": "Мешок сокровищ смотрителя",
+  "item.betterdifficulty.wither_treasure_bag": "Мешок сокровищ визера",
+  "item.betterdifficulty.elder_treasure_bag": "Мешок сокровищ древнего",
+  "item.betterdifficulty.treasure_bag.progress": "Прогресс коллекции: %s/%s",
+  "item.betterdifficulty.treasure_bag.progress_unknown": "Прогресс коллекции: неизвестно",
+  "text.bloodmoon.notify": "Кровавая луна восходит...",
+  "text.bloodmoon.nosleep": "Ты недостаточно устал, чтобы спать...",
+  "text.bloodmoon.force": "Следующей ночью будет Кровавая луна",
+  "text.bloodmoon.stop": "Кровавая луна остановлена",
+  "betterdifficulty.blood_moon.started": "Кровавая луна восходит...",
+  "betterdifficulty.blood_moon.ended": "Кровавая луна угасает."
+}

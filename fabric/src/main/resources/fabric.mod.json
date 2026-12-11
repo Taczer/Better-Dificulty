@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "betterdifficulty",
+  "version": "${version}",
+  "name": "Better Difficulty",
+  "icon": "assets/betterdifficulty/icon.png",
+  "description": "Progressive difficulty and treasure bags inspired by Majrusz, rebuilt for modern loaders.",
+  "authors": [
+    "Taczer"
+  ],
+  "contact": {
+    "sources": "https://github.com/Taczer/BetterDificult"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.taczer.betterdifficulty.fabric.BetterDifficultyFabricEntrypoint"
+    ],
+    "client": [
+      "net.taczer.betterdifficulty.fabric.BetterDifficultyFabricClientEntrypoint"
+    ]
+  },
+  "mixins": [
+    "betterdifficulty-common.mixins.json",
+    "betterdifficulty-fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "betterdifficulty:item/ender_dragon_treasure_bag"
+  }
+}

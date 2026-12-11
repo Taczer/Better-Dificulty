@@ -1,0 +1,15 @@
+﻿{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:dragon_breath" },
+        { "type": "minecraft:item", "name": "minecraft:ender_pearl" },
+        { "type": "minecraft:item", "name": "minecraft:obsidian" }
+      ]
+    }
+  ]
+}
+
+

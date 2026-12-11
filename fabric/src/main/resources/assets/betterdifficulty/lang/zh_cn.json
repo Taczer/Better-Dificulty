@@ -1,0 +1,17 @@
+{
+  "item.betterdifficulty.angler_treasure_bag": "渔夫藏宝袋",
+  "item.betterdifficulty.elder_guardian_treasure_bag": "远古守卫者藏宝袋",
+  "item.betterdifficulty.ender_dragon_treasure_bag": "末影龙藏宝袋",
+  "item.betterdifficulty.pillager_treasure_bag": "掠夺者藏宝袋",
+  "item.betterdifficulty.warden_treasure_bag": "监守者藏宝袋",
+  "item.betterdifficulty.wither_treasure_bag": "凋灵藏宝袋",
+  "item.betterdifficulty.elder_treasure_bag": "远古藏宝袋",
+  "item.betterdifficulty.treasure_bag.progress": "收集进度：%s/%s",
+  "item.betterdifficulty.treasure_bag.progress_unknown": "收集进度：未知",
+  "text.bloodmoon.notify": "血月正在升起...",
+  "text.bloodmoon.nosleep": "你还不够困，无法入睡...",
+  "text.bloodmoon.force": "下一夜将会出现血月",
+  "text.bloodmoon.stop": "血月已停止",
+  "betterdifficulty.blood_moon.started": "血月升起...",
+  "betterdifficulty.blood_moon.ended": "血月消退。"
+}
