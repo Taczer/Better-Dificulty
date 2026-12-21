@@ -12,7 +12,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +24,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -85,7 +85,7 @@ public final class EliteMobs {
         }
 
         public boolean isOn(Entity entity) {
-            return entity.getTags().contains(this.tag());
+            return entity.entityTags().contains(this.tag());
         }
 
         String translationKey() {
@@ -99,7 +99,7 @@ public final class EliteMobs {
     private EliteMobs() {}
 
     public static boolean isElite(Entity entity) {
-        return entity.getTags().contains(TAG);
+        return entity.entityTags().contains(TAG);
     }
 
     public static void tryApply(ServerLevel level, Monster monster, GameStage stage) {
@@ -107,7 +107,7 @@ public final class EliteMobs {
             return;
         }
         float chance = stage == GameStage.MASTER ? MASTER_CHANCE : EXPERT_CHANCE;
-        if (level.random.nextFloat() >= chance) {
+        if (level.getRandom().nextFloat() >= chance) {
             return;
         }
 
@@ -115,10 +115,10 @@ public final class EliteMobs {
         if (monster instanceof Creeper) {
             pool.remove(Trait.EXPLOSIVE);
         }
-        int count = stage == GameStage.MASTER && level.random.nextFloat() < MASTER_SECOND_TRAIT_CHANCE ? 2 : 1;
+        int count = stage == GameStage.MASTER && level.getRandom().nextFloat() < MASTER_SECOND_TRAIT_CHANCE ? 2 : 1;
         List<Trait> traits = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            traits.add(pool.remove(level.random.nextInt(pool.size())));
+            traits.add(pool.remove(level.getRandom().nextInt(pool.size())));
         }
         makeElite(monster, traits);
     }
@@ -167,16 +167,16 @@ public final class EliteMobs {
 
     private static void summonHelpers(ServerLevel level, Mob elite, LivingEntity attacker) {
         for (int i = 0; i < SUMMONED_HELPERS; i++) {
-            Entity created = elite.getType().create(level);
+            Entity created = elite.getType().create(level, EntitySpawnReason.REINFORCEMENT);
             if (!(created instanceof Mob helper)) {
                 continue;
             }
             Vec3 free = SpawnHelpers.findFreeSpot(level, helper.getType(), elite.position(), 2.0);
             Vec3 spot = free != null ? free : elite.position();
-            helper.moveTo(spot.x, spot.y, spot.z, level.random.nextFloat() * 360.0f, 0.0f);
+            helper.snapTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
             // Helpers are plain mobs: no elites, jockeys or companions from them.
             helper.addTag(SpawnTags.PROCESSED);
-            helper.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(spot)), MobSpawnType.REINFORCEMENT, null);
+            helper.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(spot)), EntitySpawnReason.REINFORCEMENT, null);
             helper.setTarget(attacker);
             level.addFreshEntityWithPassengers(helper);
         }
@@ -199,7 +199,7 @@ public final class EliteMobs {
         if (!isElite(killed)) {
             return;
         }
-        LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(killed.getLootTable());
+        LootTable lootTable = killed.getLootTable().map(key -> level.getServer().reloadableRegistries().getLootTable(key)).orElse(LootTable.EMPTY);
         LootParams params = new LootParams.Builder(level)
             .withParameter(LootContextParams.THIS_ENTITY, killed)
             .withParameter(LootContextParams.ORIGIN, killed.position())
@@ -209,7 +209,7 @@ public final class EliteMobs {
             .withOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer)
             .create(LootContextParamSets.ENTITY);
         for (ItemStack extra : lootTable.getRandomItems(params, killed.getLootTableSeed())) {
-            killed.spawnAtLocation(extra);
+            killed.spawnAtLocation(level, extra);
         }
         int experience = killed.getExperienceReward(level, killer) * EXTRA_XP_MULTIPLIER;
         if (experience > 0) {
@@ -239,7 +239,7 @@ public final class EliteMobs {
         }
         Set<Mob> shown = new HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            ServerLevel level = player.serverLevel();
+            ServerLevel level = player.level();
             for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(PARTICLE_RANGE), EliteMobs::isElite)) {
                 if (!shown.add(mob)) {
                     continue;
@@ -256,7 +256,7 @@ public final class EliteMobs {
 
     private static void addModifier(Mob mob, Holder<Attribute> attribute, String name, double amount, AttributeModifier.Operation operation) {
         AttributeInstance instance = mob.getAttribute(attribute);
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("betterdifficulty", name);
+        Identifier id = Identifier.fromNamespaceAndPath("betterdifficulty", name);
         if (instance != null && !instance.hasModifier(id)) {
             instance.addPermanentModifier(new AttributeModifier(id, amount, operation));
         }

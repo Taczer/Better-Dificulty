@@ -5,10 +5,12 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.taczer.betterdifficulty.common.BetterDifficultyCommonBootstrap;
@@ -38,8 +40,8 @@ public final class BetterDifficultyFabricEntrypoint implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> FabricDifficultyRuntime.unbindServer());
     }
 
-    public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     private static void registerItems() {
@@ -47,23 +49,24 @@ public final class BetterDifficultyFabricEntrypoint implements ModInitializer {
             return;
         }
 
-        TREASURE_BAGS.put(TreasureBagType.ANGLER, registerItem("angler_treasure_bag", new FabricTreasureBagItem(TreasureBagType.ANGLER)));
-        TREASURE_BAGS.put(TreasureBagType.ELDER_GUARDIAN, registerItem("elder_guardian_treasure_bag", new FabricTreasureBagItem(TreasureBagType.ELDER_GUARDIAN)));
-        TREASURE_BAGS.put(TreasureBagType.ENDER_DRAGON, registerItem("ender_dragon_treasure_bag", new FabricTreasureBagItem(TreasureBagType.ENDER_DRAGON)));
-        TREASURE_BAGS.put(TreasureBagType.PILLAGER, registerItem("pillager_treasure_bag", new FabricTreasureBagItem(TreasureBagType.PILLAGER)));
-        TREASURE_BAGS.put(TreasureBagType.WARDEN, registerItem("warden_treasure_bag", new FabricTreasureBagItem(TreasureBagType.WARDEN)));
-        TREASURE_BAGS.put(TreasureBagType.WITHER, registerItem("wither_treasure_bag", new FabricTreasureBagItem(TreasureBagType.WITHER)));
-        TREASURE_BAGS.put(TreasureBagType.ELDER, registerItem("elder_treasure_bag", new FabricTreasureBagItem(TreasureBagType.ELDER)));
+        TREASURE_BAGS.put(TreasureBagType.ANGLER, registerItem("angler_treasure_bag", TreasureBagType.ANGLER));
+        TREASURE_BAGS.put(TreasureBagType.ELDER_GUARDIAN, registerItem("elder_guardian_treasure_bag", TreasureBagType.ELDER_GUARDIAN));
+        TREASURE_BAGS.put(TreasureBagType.ENDER_DRAGON, registerItem("ender_dragon_treasure_bag", TreasureBagType.ENDER_DRAGON));
+        TREASURE_BAGS.put(TreasureBagType.PILLAGER, registerItem("pillager_treasure_bag", TreasureBagType.PILLAGER));
+        TREASURE_BAGS.put(TreasureBagType.WARDEN, registerItem("warden_treasure_bag", TreasureBagType.WARDEN));
+        TREASURE_BAGS.put(TreasureBagType.WITHER, registerItem("wither_treasure_bag", TreasureBagType.WITHER));
+        TREASURE_BAGS.put(TreasureBagType.ELDER, registerItem("elder_treasure_bag", TreasureBagType.ELDER));
     }
 
-    private static Item registerItem(String path, Item item) {
-        return Registry.register(BuiltInRegistries.ITEM, id(path), item);
+    private static Item registerItem(String path, TreasureBagType bagType) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(path));
+        return Registry.register(BuiltInRegistries.ITEM, key, new FabricTreasureBagItem(bagType, new Item.Properties().setId(key)));
     }
 
     private static void registerCreativeTab() {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
             for (Item item : TREASURE_BAGS.values()) {
-                entries.accept(item);
+                output.accept(item);
             }
         });
     }

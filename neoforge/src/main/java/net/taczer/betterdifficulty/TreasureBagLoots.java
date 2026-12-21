@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -24,8 +24,8 @@ public final class TreasureBagLoots {
             return TreasureBagDropEngine.generate(customFile, player.getRandom());
         }
 
-        ServerLevel level = player.serverLevel();
-        ResourceLocation lootId = ResourceLocation.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "gameplay/treasure_bag_" + bagType.idPath());
+        ServerLevel level = player.level();
+        Identifier lootId = Identifier.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "gameplay/treasure_bag_" + bagType.idPath());
         ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, lootId);
         LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(lootKey);
 

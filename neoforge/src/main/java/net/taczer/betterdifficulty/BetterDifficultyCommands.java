@@ -21,7 +21,7 @@ public final class BetterDifficultyCommands {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(
             Commands.literal("betterdifficulty")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("stage")
                     .then(Commands.literal("get")
                         .executes(context -> getStage(context.getSource())))

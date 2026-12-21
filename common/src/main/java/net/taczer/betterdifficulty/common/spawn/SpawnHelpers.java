@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,8 +17,8 @@ public final class SpawnHelpers {
     /** A random spot within {@code spread} blocks (same height) where a mob of {@code type} fits, or null. */
     public static Vec3 findFreeSpot(ServerLevel level, EntityType<?> type, Vec3 origin, double spread) {
         for (int attempt = 0; attempt < FREE_SPOT_ATTEMPTS; attempt++) {
-            double x = origin.x + (level.random.nextDouble() * 2.0 - 1.0) * spread;
-            double z = origin.z + (level.random.nextDouble() * 2.0 - 1.0) * spread;
+            double x = origin.x + (level.getRandom().nextDouble() * 2.0 - 1.0) * spread;
+            double z = origin.z + (level.getRandom().nextDouble() * 2.0 - 1.0) * spread;
             if (level.noCollision(type.getSpawnAABB(x, origin.y, z))) {
                 return new Vec3(x, origin.y, z);
             }
@@ -35,7 +35,7 @@ public final class SpawnHelpers {
         if (!(original.level() instanceof ServerLevel level)) {
             return;
         }
-        Entity created = original.getType().create(level);
+        Entity created = original.getType().create(level, EntitySpawnReason.EVENT);
         if (!(created instanceof Monster companion)) {
             return;
         }
@@ -43,9 +43,9 @@ public final class SpawnHelpers {
         if (spot == null) {
             return;
         }
-        companion.moveTo(spot.x, spot.y, spot.z, level.random.nextFloat() * 360.0f, 0.0f);
+        companion.snapTo(spot.x, spot.y, spot.z, level.getRandom().nextFloat() * 360.0f, 0.0f);
         companion.addTag(tag);
-        companion.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(spot)), MobSpawnType.EVENT, null);
+        companion.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(spot)), EntitySpawnReason.EVENT, null);
         level.addFreshEntityWithPassengers(companion);
     }
 }

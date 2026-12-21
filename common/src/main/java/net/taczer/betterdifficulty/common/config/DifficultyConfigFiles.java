@@ -147,7 +147,7 @@ public final class DifficultyConfigFiles {
             DifficultyConfig.SpecialSpawn rule = new DifficultyConfig.SpecialSpawn();
             rule.entityType = entityType;
             rule.chance = clamp(getFloat(ruleObject, "chance", rule.chance, warnings), 0.0f, 1.0f);
-            rule.nbtTag = getString(ruleObject, "nbt_tag", rule.nbtTag, warnings);
+            rule.nbtTag = DifficultyConfig.upgradeLegacyNbtTag(getString(ruleObject, "nbt_tag", rule.nbtTag, warnings));
             target.specialSpawns.add(rule);
         }
     }

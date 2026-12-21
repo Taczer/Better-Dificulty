@@ -26,9 +26,9 @@
     "betterdifficulty-fabric.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.10",
+    "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": "*",
-    "minecraft": "~1.21.1",
-    "java": ">=21"
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25"
   }
 }

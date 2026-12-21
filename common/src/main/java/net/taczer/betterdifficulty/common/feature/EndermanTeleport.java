@@ -34,7 +34,7 @@ public final class EndermanTeleport {
             return;
         }
         float crd = level.getCurrentDifficultyAt(victim.blockPosition()).getSpecialMultiplier();
-        if (level.random.nextFloat() >= CHANCE * crd) {
+        if (level.getRandom().nextFloat() >= CHANCE * crd) {
             return;
         }
         teleportNearby(level, victim);
@@ -45,9 +45,9 @@ public final class EndermanTeleport {
         double fromY = victim.getY();
         double fromZ = victim.getZ();
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
-            double x = fromX + (level.random.nextDouble() * 2.0 - 1.0) * OFFSET;
-            double z = fromZ + (level.random.nextDouble() * 2.0 - 1.0) * OFFSET;
-            double y = fromY + level.random.nextInt(4);
+            double x = fromX + (level.getRandom().nextDouble() * 2.0 - 1.0) * OFFSET;
+            double z = fromZ + (level.getRandom().nextDouble() * 2.0 - 1.0) * OFFSET;
+            double y = fromY + level.getRandom().nextInt(4);
             // randomTeleport walks down to the ground and rejects spots inside blocks or liquid, like chorus fruit.
             if (victim.randomTeleport(x, y, z, true)) {
                 level.playSound(null, fromX, fromY, fromZ, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0f, 1.0f);

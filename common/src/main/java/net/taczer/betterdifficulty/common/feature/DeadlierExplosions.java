@@ -1,7 +1,7 @@
 package net.taczer.betterdifficulty.common.feature;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.taczer.betterdifficulty.common.BetterDifficultyCommonBootstrap;
 import net.taczer.betterdifficulty.common.config.DifficultyFeatureIds;
 
@@ -19,16 +19,16 @@ public final class DeadlierExplosions {
 
     private DeadlierExplosions() {}
 
-    /** Called from Explosion#explode (mixin); null means "leave the explosion as it is". */
-    public static Result apply(Level level, double x, double y, double z, float radius, boolean fire) {
-        if (level.isClientSide() || !BetterDifficultyCommonBootstrap.config().difficultyFeatures.isEnabled(DifficultyFeatureIds.DEADLIER_EXPLOSIONS)) {
+    /** Called from ServerExplosion#explode (mixin); null means "leave the explosion as it is". */
+    public static Result apply(ServerLevel level, double x, double y, double z, float radius, boolean fire) {
+        if (!BetterDifficultyCommonBootstrap.config().difficultyFeatures.isEnabled(DifficultyFeatureIds.DEADLIER_EXPLOSIONS)) {
             return null;
         }
         float crd = level.getCurrentDifficultyAt(BlockPos.containing(x, y, z)).getSpecialMultiplier();
         if (crd <= 0.0f) {
             return null;
         }
-        return new Result(scaledRadius(radius, crd), fire || level.random.nextFloat() < FIRE_CHANCE * crd);
+        return new Result(scaledRadius(radius, crd), fire || level.getRandom().nextFloat() < FIRE_CHANCE * crd);
     }
 
     static float scaledRadius(float radius, float crd) {
