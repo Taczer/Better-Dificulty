@@ -3,11 +3,12 @@ package net.taczer.betterdifficulty;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -17,24 +18,24 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
-import net.minecraft.world.entity.monster.Spider;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.piglin.Piglin;
-import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
@@ -82,9 +83,9 @@ public final class NeoForgeGameplayEvents {
     private static final long LIGHTNING_SOUND_COOLDOWN_TICKS = 20L * 10L; // 10s between audible mod-triggered thunder
     private static final float MOD_LIGHTNING_MAX_SOUND_DISTANCE_BLOCKS = 200.0f;
     private static final float MOD_LIGHTNING_SOUND_VOLUME = MOD_LIGHTNING_MAX_SOUND_DISTANCE_BLOCKS / 16.0f;
-    private static final ResourceLocation SPAWN_HEALTH_BOOST = ResourceLocation.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "spawn_health_boost");
-    private static final ResourceLocation SPAWN_DAMAGE_BOOST = ResourceLocation.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "spawn_damage_boost");
-    private static final ResourceLocation SPAWN_SPEED_BOOST = ResourceLocation.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "spawn_speed_boost");
+    private static final Identifier SPAWN_HEALTH_BOOST = Identifier.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "spawn_health_boost");
+    private static final Identifier SPAWN_DAMAGE_BOOST = Identifier.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "spawn_damage_boost");
+    private static final Identifier SPAWN_SPEED_BOOST = Identifier.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "spawn_speed_boost");
     private static final String TAG_GROUP_SPAWNED = "bd_group_spawned";
     private static final String TAG_RATE_SPAWNED = "bd_rate_spawned";
     private static final String TAG_SPAWN_PROCESSED = SpawnTags.PROCESSED;
@@ -145,9 +146,9 @@ public final class NeoForgeGameplayEvents {
         }
 
         boolean bloodMoonNoLoot = !BetterDifficultyRuntime.CONFIG.bloodMoon.mobsDropLoot
-            && event.getEntity().getTags().contains(BloodMoonSpawner.BLOOD_MOON_SPAWN_TAG);
+            && event.getEntity().entityTags().contains(BloodMoonSpawner.BLOOD_MOON_SPAWN_TAG);
         if (!bloodMoonNoLoot) {
-            EliteMobs.rewardKill(attacker.serverLevel(), event.getEntity(), attacker);
+            EliteMobs.rewardKill(attacker.level(), event.getEntity(), attacker);
         }
 
         EntityType<?> entityType = event.getEntity().getType();
@@ -168,7 +169,7 @@ public final class NeoForgeGameplayEvents {
     @SubscribeEvent
     public void onLivingDrops(LivingDropsEvent event) {
         if (!BetterDifficultyRuntime.CONFIG.bloodMoon.mobsDropLoot
-            && event.getEntity().getTags().contains(BloodMoonSpawner.BLOOD_MOON_SPAWN_TAG)) {
+            && event.getEntity().entityTags().contains(BloodMoonSpawner.BLOOD_MOON_SPAWN_TAG)) {
             event.getDrops().clear();
             return;
         }
@@ -184,7 +185,7 @@ public final class NeoForgeGameplayEvents {
 
         List<ItemEntity> extraDrops = new ArrayList<>();
         for (ItemEntity original : event.getDrops()) {
-            if (serverLevel.random.nextFloat() <= (stage == GameStage.MASTER ? 0.55f : 0.30f)) {
+            if (serverLevel.getRandom().nextFloat() <= (stage == GameStage.MASTER ? 0.55f : 0.30f)) {
                 extraDrops.add(new ItemEntity(serverLevel, original.getX(), original.getY(), original.getZ(), original.getItem().copy()));
             }
         }
@@ -241,18 +242,18 @@ public final class NeoForgeGameplayEvents {
             if (player.isCreative() || player.isSpectator()) {
                 return;
             }
-            if (level.random.nextFloat() <= 0.20f) {
+            if (level.getRandom().nextFloat() <= 0.20f) {
                 player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
             }
-            if (level.random.nextFloat() <= 0.15f) {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0));
+            if (level.getRandom().nextFloat() <= 0.15f) {
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 0));
             }
         }
     }
 
     @SubscribeEvent
     public void onLivingDamagePost(LivingDamageEvent.Post event) {
-        EliteMobs.afterDamage(event.getEntity(), event.getSource(), event.getNewDamage());
+        EliteMobs.afterDamage(event.getEntity(), event.getSource(), event.getHealthDamage());
         EndermanTeleport.afterDamage(event.getEntity(), event.getSource());
     }
 
@@ -279,8 +280,8 @@ public final class NeoForgeGameplayEvents {
         if (!(entity instanceof Mob mob) || !mob.addTag(TAG_SPAWN_PROCESSED)) {
             return;
         }
-        if (isFeatureEnabled(DifficultyFeatureIds.SPAWN_KILLER_BUNNY) && entity instanceof Rabbit rabbit && event.getLevel().random.nextFloat() <= 0.03f) {
-            rabbit.setVariant(Rabbit.Variant.EVIL);
+        if (isFeatureEnabled(DifficultyFeatureIds.SPAWN_KILLER_BUNNY) && entity instanceof Rabbit rabbit && event.getLevel().getRandom().nextFloat() <= 0.03f) {
+            rabbit.setComponent(DataComponents.RABBIT_VARIANT, Rabbit.Variant.EVIL);
         }
 
         if (isFeatureEnabled(DifficultyFeatureIds.BLOCK_ILLUSIONER_FROM_JOINING_RAIDS) && entity.getType() == EntityType.ILLUSIONER && entity instanceof Raider raider && raider.hasActiveRaid()) {
@@ -298,11 +299,11 @@ public final class NeoForgeGameplayEvents {
         }
 
         if (monster instanceof Creeper creeper) {
-            if (isFeatureEnabled(DifficultyFeatureIds.CREEPER_SPAWN_CHARGED) && event.getLevel().random.nextFloat() <= (stage == GameStage.MASTER ? 0.25f : 0.10f)) {
+            if (isFeatureEnabled(DifficultyFeatureIds.CREEPER_SPAWN_CHARGED) && event.getLevel().getRandom().nextFloat() <= (stage == GameStage.MASTER ? 0.25f : 0.10f)) {
                 spawnLightning((ServerLevel) event.getLevel(), creeper.blockPosition());
             }
-            if (isFeatureEnabled(DifficultyFeatureIds.CREEPER_SPAWN_DEBUFFED) && event.getLevel().random.nextFloat() <= 0.15f) {
-                creeper.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 45, 0));
+            if (isFeatureEnabled(DifficultyFeatureIds.CREEPER_SPAWN_DEBUFFED) && event.getLevel().getRandom().nextFloat() <= 0.15f) {
+                creeper.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20 * 45, 0));
                 creeper.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 45, 0));
             }
         }
@@ -323,12 +324,12 @@ public final class NeoForgeGameplayEvents {
             EliteMobs.tryApply((ServerLevel) event.getLevel(), monster, stage);
         }
 
-        if (isFeatureEnabled(DifficultyFeatureIds.SPAWN_RATE_INCREASER) && !monster.getTags().contains(TAG_RATE_SPAWNED)
-            && event.getLevel().random.nextFloat() < BetterDifficultyRuntime.CONFIG.difficultyFeatures.companionChance(stage)) {
+        if (isFeatureEnabled(DifficultyFeatureIds.SPAWN_RATE_INCREASER) && !monster.entityTags().contains(TAG_RATE_SPAWNED)
+            && event.getLevel().getRandom().nextFloat() < BetterDifficultyRuntime.CONFIG.difficultyFeatures.companionChance(stage)) {
             SpawnHelpers.spawnCompanion(monster, TAG_RATE_SPAWNED);
         }
 
-        if (isFeatureEnabled(DifficultyFeatureIds.MOB_GROUPS) && !monster.getTags().contains(TAG_GROUP_SPAWNED) && event.getLevel().random.nextFloat() <= 0.15f) {
+        if (isFeatureEnabled(DifficultyFeatureIds.MOB_GROUPS) && !monster.entityTags().contains(TAG_GROUP_SPAWNED) && event.getLevel().getRandom().nextFloat() <= 0.15f) {
             SpawnHelpers.spawnCompanion(monster, TAG_GROUP_SPAWNED);
             if (stage == GameStage.MASTER) {
                 SpawnHelpers.spawnCompanion(monster, TAG_GROUP_SPAWNED);
@@ -379,12 +380,16 @@ public final class NeoForgeGameplayEvents {
         Set<Integer> activeRaidIds = new HashSet<>();
         List<ServerPlayer> players = event.getServer().getPlayerList().getPlayers();
         for (ServerPlayer player : players) {
-            Raid raid = player.serverLevel().getRaidAt(player.blockPosition());
+            Raid raid = player.level().getRaidAt(player.blockPosition());
             if (raid == null) {
                 continue;
             }
 
-            int raidId = raid.getId();
+            OptionalInt maybeRaidId = player.level().getRaids().getId(raid);
+            if (maybeRaidId.isEmpty()) {
+                continue;
+            }
+            int raidId = maybeRaidId.getAsInt();
             activeRaidIds.add(raidId);
             if (BetterDifficultyRuntime.REWARDED_RAIDS.containsKey(raidId)) {
                 // Keep rewarded raid entries alive while raid stays active; cleanup removes stale inactive IDs later.
@@ -396,9 +401,9 @@ public final class NeoForgeGameplayEvents {
             }
 
             BetterDifficultyRuntime.REWARDED_RAIDS.put(raidId, now);
-            for (ServerPlayer candidate : player.serverLevel().players()) {
-                Raid candidateRaid = candidate.serverLevel().getRaidAt(candidate.blockPosition());
-                if (candidateRaid != null && candidateRaid.getId() == raidId) {
+            for (ServerPlayer candidate : player.level().players()) {
+                Raid candidateRaid = candidate.level().getRaidAt(candidate.blockPosition());
+                if (candidateRaid == raid) {
                     ItemStack rewardStack = new ItemStack(BetterDifficultyMod.TREASURE_BAGS.get(TreasureBagType.PILLAGER).get());
                     if (!candidate.addItem(rewardStack)) {
                         candidate.drop(rewardStack, false);
@@ -475,7 +480,7 @@ public final class NeoForgeGameplayEvents {
 
 
     private void spawnLightning(ServerLevel level, BlockPos pos) {
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
         if (bolt == null) {
             return;
         }
@@ -491,10 +496,10 @@ public final class NeoForgeGameplayEvents {
                 SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundSource.WEATHER,
                 MOD_LIGHTNING_SOUND_VOLUME,
-                0.9f + level.random.nextFloat() * 0.2f
+                0.9f + level.getRandom().nextFloat() * 0.2f
             );
         }
-        bolt.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        bolt.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         level.addFreshEntity(bolt);
     }
 
@@ -526,6 +531,6 @@ public final class NeoForgeGameplayEvents {
 
         double speed = Math.max(0.9, rocket.getDeltaMovement().length());
         rocket.setDeltaMovement(direction.normalize().scale(speed));
-        rocket.hasImpulse = true;
+        rocket.needsSync = true;
     }
 }

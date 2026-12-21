@@ -6,12 +6,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.taczer.betterdifficulty.common.api.TreasureBagType;
 
 public record TreasureProgressSyncPayload(UUID playerId, TreasureBagType bagType, int unlocked, int total) implements CustomPacketPayload {
     public static final Type<TreasureProgressSyncPayload> TYPE = new Type<>(
-        ResourceLocation.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "treasure_progress_sync")
+        Identifier.fromNamespaceAndPath(BetterDifficultyMod.MOD_ID, "treasure_progress_sync")
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TreasureProgressSyncPayload> STREAM_CODEC = StreamCodec.composite(

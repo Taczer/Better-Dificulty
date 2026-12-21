@@ -1,21 +1,27 @@
 package net.taczer.betterdifficulty;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
 import net.taczer.betterdifficulty.common.api.GameStage;
 import net.taczer.betterdifficulty.common.api.PlayerTreasureProgress;
 import net.taczer.betterdifficulty.common.api.TreasureBagType;
 
 public final class BetterDifficultySavedData extends SavedData {
-    private static final String DATA_NAME = BetterDifficultyMod.MOD_ID + "_state";
+    // File of the 1.21.1 builds in the world's data folder; 26.1 keeps saved data under data/<namespace>/.
+    private static final String LEGACY_FILE_NAME = BetterDifficultyMod.MOD_ID + "_state.dat";
     private static final String TAG_GLOBAL_STAGE = "global_stage";
     private static final String TAG_BLOOD_MOON = "blood_moon_active";
     private static final String TAG_BLOOD_MOON_SCHEDULED_NEXT_NIGHT = "blood_moon_scheduled_for_next_night";
@@ -34,26 +40,47 @@ public final class BetterDifficultySavedData extends SavedData {
     private static final String TAG_UNLOCKED = "unlocked";
     private static final String TAG_QUALITY = "quality";
 
-    private static final Factory<BetterDifficultySavedData> FACTORY = new Factory<>(
+    private static final SavedDataType<BetterDifficultySavedData> TYPE = new SavedDataType<>(
+        Identifier.fromNamespaceAndPath("betterdifficulty", "state"),
         BetterDifficultySavedData::new,
-        BetterDifficultySavedData::load,
+        CompoundTag.CODEC.xmap(BetterDifficultySavedData::load, BetterDifficultySavedData::save),
         DataFixTypes.LEVEL
     );
 
     private BetterDifficultySavedData() {}
 
     public static BetterDifficultySavedData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+        migrateLegacyFile(server);
+        return server.getDataStorage().computeIfAbsent(TYPE);
     }
 
-    private static BetterDifficultySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+    /** Worlds updated from 1.21.1 keep their stage, Blood Moon and bag progress. */
+    private static void migrateLegacyFile(MinecraftServer server) {
+        Path dataFolder = server.getWorldPath(LevelResource.DATA);
+        Path legacy = dataFolder.resolve(LEGACY_FILE_NAME);
+        if (!Files.exists(legacy)) {
+            return;
+        }
+        Path current = TYPE.id().withSuffix(".dat").resolveAgainst(dataFolder);
+        if (Files.exists(current)) {
+            return;
+        }
+        try {
+            Files.createDirectories(current.getParent());
+            Files.move(legacy, current);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not move " + legacy + " to " + current, exception);
+        }
+    }
+
+    private static BetterDifficultySavedData load(CompoundTag tag) {
         BetterDifficultySavedData data = new BetterDifficultySavedData();
         data.readIntoRuntime(tag);
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
         tag.putString(TAG_GLOBAL_STAGE, BetterDifficultyRuntime.WORLD_STATE.globalStage().name());
         tag.putBoolean(TAG_BLOOD_MOON, BetterDifficultyRuntime.WORLD_STATE.bloodMoonActive());
         tag.putBoolean(TAG_BLOOD_MOON_SCHEDULED_NEXT_NIGHT, BetterDifficultyRuntime.WORLD_STATE.bloodMoonScheduledForNextNight());
@@ -66,13 +93,13 @@ public final class BetterDifficultySavedData extends SavedData {
 
     private void readIntoRuntime(CompoundTag tag) {
         BetterDifficultyRuntime.resetState();
-        BetterDifficultyRuntime.WORLD_STATE.globalStage(readStage(tag.getString(TAG_GLOBAL_STAGE), GameStage.NORMAL));
-        BetterDifficultyRuntime.WORLD_STATE.bloodMoonActive(tag.getBoolean(TAG_BLOOD_MOON));
+        BetterDifficultyRuntime.WORLD_STATE.globalStage(readStage(tag.getStringOr(TAG_GLOBAL_STAGE, ""), GameStage.NORMAL));
+        BetterDifficultyRuntime.WORLD_STATE.bloodMoonActive(tag.getBooleanOr(TAG_BLOOD_MOON, false));
         boolean scheduled = tag.contains(TAG_BLOOD_MOON_SCHEDULED_NEXT_NIGHT)
-            ? tag.getBoolean(TAG_BLOOD_MOON_SCHEDULED_NEXT_NIGHT)
-            : tag.getBoolean(TAG_FORCE_BLOOD_MOON_LEGACY);
+            ? tag.getBooleanOr(TAG_BLOOD_MOON_SCHEDULED_NEXT_NIGHT, false)
+            : tag.getBooleanOr(TAG_FORCE_BLOOD_MOON_LEGACY, false);
         BetterDifficultyRuntime.WORLD_STATE.bloodMoonScheduledForNextNight(scheduled);
-        BetterDifficultyRuntime.WORLD_STATE.bloodMoonLastRollDay(tag.contains(TAG_BLOOD_MOON_LAST_ROLL_DAY) ? tag.getLong(TAG_BLOOD_MOON_LAST_ROLL_DAY) : -1L);
+        BetterDifficultyRuntime.WORLD_STATE.bloodMoonLastRollDay(tag.getLongOr(TAG_BLOOD_MOON_LAST_ROLL_DAY, -1L));
         loadPlayerStages(tag);
         loadTreasureProgress(tag);
         loadFishingCounter(tag);
@@ -82,7 +109,7 @@ public final class BetterDifficultySavedData extends SavedData {
         ListTag stages = new ListTag();
         for (Map.Entry<UUID, GameStage> entry : BetterDifficultyRuntime.WORLD_STATE.playerStages().entrySet()) {
             CompoundTag playerTag = new CompoundTag();
-            playerTag.putUUID(TAG_PLAYER_ID, entry.getKey());
+            playerTag.store(TAG_PLAYER_ID, UUIDUtil.CODEC, entry.getKey());
             playerTag.putString(TAG_STAGE, entry.getValue().name());
             stages.add(playerTag);
         }
@@ -93,7 +120,7 @@ public final class BetterDifficultySavedData extends SavedData {
         ListTag players = new ListTag();
         for (Map.Entry<UUID, PlayerTreasureProgress> entry : BetterDifficultyRuntime.TREASURE_REPOSITORY.snapshot().entrySet()) {
             CompoundTag playerTag = new CompoundTag();
-            playerTag.putUUID(TAG_PLAYER_ID, entry.getKey());
+            playerTag.store(TAG_PLAYER_ID, UUIDUtil.CODEC, entry.getKey());
             ListTag bags = new ListTag();
 
             for (Map.Entry<TreasureBagType, PlayerTreasureProgress.BagProgress> bagEntry : entry.getValue().bags().entrySet()) {
@@ -126,7 +153,7 @@ public final class BetterDifficultySavedData extends SavedData {
         ListTag counters = new ListTag();
         for (Map.Entry<UUID, Integer> entry : BetterDifficultyRuntime.FISHING_COUNTER.entrySet()) {
             CompoundTag playerTag = new CompoundTag();
-            playerTag.putUUID(TAG_PLAYER_ID, entry.getKey());
+            playerTag.store(TAG_PLAYER_ID, UUIDUtil.CODEC, entry.getKey());
             playerTag.putInt(TAG_COUNTER, entry.getValue());
             counters.add(playerTag);
         }
@@ -134,46 +161,46 @@ public final class BetterDifficultySavedData extends SavedData {
     }
 
     private static void loadPlayerStages(CompoundTag rootTag) {
-        ListTag playerStages = rootTag.getList(TAG_PLAYER_STAGES, Tag.TAG_COMPOUND);
+        ListTag playerStages = rootTag.getListOrEmpty(TAG_PLAYER_STAGES);
         for (int i = 0; i < playerStages.size(); i++) {
-            CompoundTag entry = playerStages.getCompound(i);
-            if (!entry.hasUUID(TAG_PLAYER_ID)) {
+            CompoundTag entry = playerStages.getCompoundOrEmpty(i);
+            UUID playerId = entry.read(TAG_PLAYER_ID, UUIDUtil.CODEC).orElse(null);
+            if (playerId == null) {
                 continue;
             }
-            UUID playerId = entry.getUUID(TAG_PLAYER_ID);
-            GameStage stage = readStage(entry.getString(TAG_STAGE), GameStage.NORMAL);
+            GameStage stage = readStage(entry.getStringOr(TAG_STAGE, ""), GameStage.NORMAL);
             BetterDifficultyRuntime.WORLD_STATE.playerStages().put(playerId, stage);
         }
     }
 
     private static void loadTreasureProgress(CompoundTag rootTag) {
-        ListTag players = rootTag.getList(TAG_TREASURE_PROGRESS, Tag.TAG_COMPOUND);
+        ListTag players = rootTag.getListOrEmpty(TAG_TREASURE_PROGRESS);
         Map<UUID, PlayerTreasureProgress> loaded = new HashMap<>();
 
         for (int i = 0; i < players.size(); i++) {
-            CompoundTag playerTag = players.getCompound(i);
-            if (!playerTag.hasUUID(TAG_PLAYER_ID)) {
+            CompoundTag playerTag = players.getCompoundOrEmpty(i);
+            UUID playerId = playerTag.read(TAG_PLAYER_ID, UUIDUtil.CODEC).orElse(null);
+            if (playerId == null) {
                 continue;
             }
 
-            UUID playerId = playerTag.getUUID(TAG_PLAYER_ID);
             PlayerTreasureProgress progress = new PlayerTreasureProgress();
-            ListTag bags = playerTag.getList(TAG_BAGS, Tag.TAG_COMPOUND);
+            ListTag bags = playerTag.getListOrEmpty(TAG_BAGS);
 
             for (int bagIndex = 0; bagIndex < bags.size(); bagIndex++) {
-                CompoundTag bagTag = bags.getCompound(bagIndex);
-                TreasureBagType bagType = readBagType(bagTag.getString(TAG_BAG));
+                CompoundTag bagTag = bags.getCompoundOrEmpty(bagIndex);
+                TreasureBagType bagType = readBagType(bagTag.getStringOr(TAG_BAG, ""));
                 PlayerTreasureProgress.BagProgress bagProgress = progress.getOrCreate(bagType);
-                ListTag items = bagTag.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
+                ListTag items = bagTag.getListOrEmpty(TAG_ITEMS);
 
                 for (int itemIndex = 0; itemIndex < items.size(); itemIndex++) {
-                    CompoundTag itemTag = items.getCompound(itemIndex);
-                    String itemId = itemTag.getString(TAG_ITEM_ID);
+                    CompoundTag itemTag = items.getCompoundOrEmpty(itemIndex);
+                    String itemId = itemTag.getStringOr(TAG_ITEM_ID, "");
                     if (itemId.isBlank()) {
                         continue;
                     }
-                    boolean unlocked = itemTag.getBoolean(TAG_UNLOCKED);
-                    int quality = itemTag.getInt(TAG_QUALITY);
+                    boolean unlocked = itemTag.getBooleanOr(TAG_UNLOCKED, false);
+                    int quality = itemTag.getIntOr(TAG_QUALITY, 0);
                     bagProgress.items().add(new PlayerTreasureProgress.ItemProgress(itemId, unlocked, quality));
                 }
             }
@@ -185,14 +212,14 @@ public final class BetterDifficultySavedData extends SavedData {
     }
 
     private static void loadFishingCounter(CompoundTag rootTag) {
-        ListTag counters = rootTag.getList(TAG_FISHING_COUNTER, Tag.TAG_COMPOUND);
+        ListTag counters = rootTag.getListOrEmpty(TAG_FISHING_COUNTER);
         for (int i = 0; i < counters.size(); i++) {
-            CompoundTag entry = counters.getCompound(i);
-            if (!entry.hasUUID(TAG_PLAYER_ID)) {
+            CompoundTag entry = counters.getCompoundOrEmpty(i);
+            UUID playerId = entry.read(TAG_PLAYER_ID, UUIDUtil.CODEC).orElse(null);
+            if (playerId == null) {
                 continue;
             }
-            UUID playerId = entry.getUUID(TAG_PLAYER_ID);
-            BetterDifficultyRuntime.FISHING_COUNTER.put(playerId, Math.max(0, entry.getInt(TAG_COUNTER)));
+            BetterDifficultyRuntime.FISHING_COUNTER.put(playerId, Math.max(0, entry.getIntOr(TAG_COUNTER, 0)));
         }
     }
 

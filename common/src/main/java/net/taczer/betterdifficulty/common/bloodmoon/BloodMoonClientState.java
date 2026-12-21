@@ -35,7 +35,7 @@ public final class BloodMoonClientState {
             resetComputedValues();
             return;
         }
-        long relative = minecraft.level.getDayTime() % 24000L;
+        long relative = minecraft.level.getOverworldClockTime() % 24000L;
         if (relative < startTime || relative > endTime) {
             resetComputedValues();
             return;

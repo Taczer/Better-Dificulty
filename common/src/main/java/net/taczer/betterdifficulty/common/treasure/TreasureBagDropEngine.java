@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,13 +26,13 @@ public final class TreasureBagDropEngine {
             List<ResolvedEntry> entries = new ArrayList<>();
 
             for (TreasureBagDropConfigFiles.Entry entry : bagFile.entries()) {
-                ResourceLocation itemId = ResourceLocation.tryParse(entry.item());
+                Identifier itemId = Identifier.tryParse(entry.item());
                 if (itemId == null) {
                     warningSink.accept("Invalid item id '" + entry.item() + "' in bag " + bagType.idPath() + ". Entry skipped.");
                     continue;
                 }
 
-                Item item = BuiltInRegistries.ITEM.get(itemId);
+                Item item = BuiltInRegistries.ITEM.getValue(itemId);
                 if (item == Items.AIR) {
                     warningSink.accept("Unknown item '" + entry.item() + "' in bag " + bagType.idPath() + ". Entry skipped.");
                     continue;
@@ -75,7 +75,7 @@ public final class TreasureBagDropEngine {
         return generated;
     }
 
-    public record ResolvedEntry(Item item, ResourceLocation itemId, int weight, double chance, int minCount, int maxCount) {}
+    public record ResolvedEntry(Item item, Identifier itemId, int weight, double chance, int minCount, int maxCount) {}
 
     public record ResolvedBagFile(int version, int rolls, List<ResolvedEntry> entries) {}
 

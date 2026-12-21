@@ -8,15 +8,16 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +38,7 @@ import net.taczer.betterdifficulty.common.api.GameStage;
 public final class CursedArmor {
     public static final String TAG = "bd_cursed_armor";
     static final float ITEM_DROP_CHANCE = 0.2f;
-    private static final Map<ResourceLocation, Location> LOCATIONS = new HashMap<>();
+    private static final Map<Identifier, Location> LOCATIONS = new HashMap<>();
 
     enum Tier {
         DUNGEON(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS, Items.STONE_SWORD),
@@ -75,7 +76,7 @@ public final class CursedArmor {
 
     private static void register(Tier tier, float chance, String... lootTables) {
         for (String lootTable : lootTables) {
-            LOCATIONS.put(ResourceLocation.withDefaultNamespace(lootTable), new Location(tier, chance));
+            LOCATIONS.put(Identifier.withDefaultNamespace(lootTable), new Location(tier, chance));
         }
     }
 
@@ -88,14 +89,14 @@ public final class CursedArmor {
             return;
         }
         ResourceKey<LootTable> lootTable = chest.getLootTable();
-        Location location = lootTable == null ? null : LOCATIONS.get(lootTable.location());
+        Location location = lootTable == null ? null : LOCATIONS.get(lootTable.identifier());
         if (location == null) {
             return;
         }
 
         // Generate the loot now, as opening would: the chest rolls exactly once, even if this click does not open it.
         chest.unpackLootTable(player);
-        if (level.random.nextFloat() < location.chance()) {
+        if (level.getRandom().nextFloat() < location.chance()) {
             spawn(level, pos, chest.getBlockState(), location.tier());
         }
     }
@@ -114,11 +115,11 @@ public final class CursedArmor {
             return;
         }
 
-        Skeleton armor = EntityType.SKELETON.create(level);
+        Skeleton armor = EntityType.SKELETON.create(level, EntitySpawnReason.TRIGGERED);
         if (armor == null) {
             return;
         }
-        armor.moveTo(spot.x, spot.y, spot.z, facing.toYRot(), 0.0f);
+        armor.snapTo(spot.x, spot.y, spot.z, facing.toYRot(), 0.0f);
         armor.addTag(SpawnTags.PROCESSED);
         armor.addTag(TAG);
         // Infinite and saved with the mob, unlike Entity#setInvisible, which is lost on reload.

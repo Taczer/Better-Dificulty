@@ -33,7 +33,7 @@ public final class BloodMoonSchedule {
             return Optional.empty();
         }
 
-        long absoluteTime = server.overworld().getDayTime();
+        long absoluteTime = server.overworld().getOverworldClockTime();
         long dayTime = absoluteTime % DAY_LENGTH;
         long dayIndex = Math.floorDiv(absoluteTime, DAY_LENGTH);
         boolean active = worldState.bloodMoonActive();
@@ -52,7 +52,7 @@ public final class BloodMoonSchedule {
                 dayIndex,
                 config.bloodMoon.nightTriggerChance,
                 config.bloodMoon.nthNight,
-                server.overworld().random.nextFloat()
+                server.overworld().getRandom().nextFloat()
             );
             if (rolled) {
                 worldState.bloodMoonActive(true);

@@ -24,6 +24,6 @@ public final class SpawnBlocker {
         if (!BetterDifficultyCommonBootstrap.config().difficultyFeatures.isEnabled(DifficultyFeatureIds.SPAWN_BLOCKER)) {
             return false;
         }
-        return mob.blockPosition().distSqr(level.getSharedSpawnPos()) <= RADIUS * RADIUS;
+        return mob.blockPosition().distSqr(level.getRespawnData().pos()) <= RADIUS * RADIUS;
     }
 }

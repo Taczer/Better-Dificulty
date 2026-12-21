@@ -132,8 +132,14 @@ public final class DifficultyConfig {
 
     public static final class BloodMoon {
         private static final String DEFAULT_ZOMBIE_SPECIAL_SPAWN_SNBT =
-            "{ArmorItems:[{id:\"minecraft:diamond_boots\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}},{id:\"minecraft:diamond_leggings\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}},{id:\"minecraft:diamond_chestplate\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}},{id:\"minecraft:diamond_helmet\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}}],ArmorDropChances:[0.25f,0.25f,0.25f,0.25f]}";
+            "{equipment:{feet:{id:\"minecraft:diamond_boots\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:protection\":3}}},legs:{id:\"minecraft:diamond_leggings\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:protection\":3}}},chest:{id:\"minecraft:diamond_chestplate\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:protection\":3}}},head:{id:\"minecraft:diamond_helmet\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:protection\":3}}}},drop_chances:{feet:0.25f,legs:0.25f,chest:0.25f,head:0.25f}}";
         private static final String DEFAULT_SKELETON_SPECIAL_SPAWN_SNBT =
+            "{equipment:{mainhand:{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:power\":5}}}},drop_chances:{mainhand:0.35f}}";
+        // Defaults written by the 1.21.1 builds. Since 1.21.5 mobs save "equipment" and "drop_chances" instead of
+        // ArmorItems/HandItems, so these would silently do nothing in a config carried over to 26.1.
+        private static final String LEGACY_ZOMBIE_SPECIAL_SPAWN_SNBT =
+            "{ArmorItems:[{id:\"minecraft:diamond_boots\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}},{id:\"minecraft:diamond_leggings\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}},{id:\"minecraft:diamond_chestplate\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}},{id:\"minecraft:diamond_helmet\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}}],ArmorDropChances:[0.25f,0.25f,0.25f,0.25f]}";
+        private static final String LEGACY_SKELETON_SPECIAL_SPAWN_SNBT =
             "{HandItems:[{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:power\":5}}}}],HandDropChances:[0.35f]}";
 
         public boolean enabled = true;
@@ -189,6 +195,17 @@ public final class DifficultyConfig {
             s.nbtTag = DEFAULT_SKELETON_SPECIAL_SPAWN_SNBT;
             this.specialSpawns.add(s);
         }
+    }
+
+    /** Replaces an unchanged 1.21.1 default nbt_tag with its 26.1 form; any other value is returned as is. */
+    public static String upgradeLegacyNbtTag(String nbtTag) {
+        if (BloodMoon.LEGACY_ZOMBIE_SPECIAL_SPAWN_SNBT.equals(nbtTag)) {
+            return BloodMoon.DEFAULT_ZOMBIE_SPECIAL_SPAWN_SNBT;
+        }
+        if (BloodMoon.LEGACY_SKELETON_SPECIAL_SPAWN_SNBT.equals(nbtTag)) {
+            return BloodMoon.DEFAULT_SKELETON_SPECIAL_SPAWN_SNBT;
+        }
+        return nbtTag;
     }
 
     public static final class SpecialSpawn {

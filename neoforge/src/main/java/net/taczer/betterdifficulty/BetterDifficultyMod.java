@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -26,16 +25,16 @@ public final class BetterDifficultyMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
-    public static final Map<TreasureBagType, DeferredItem<Item>> TREASURE_BAGS = new EnumMap<>(TreasureBagType.class);
+    public static final Map<TreasureBagType, DeferredItem<TreasureBagItem>> TREASURE_BAGS = new EnumMap<>(TreasureBagType.class);
 
     static {
-        TREASURE_BAGS.put(TreasureBagType.ANGLER, ITEMS.register("angler_treasure_bag", () -> new TreasureBagItem(TreasureBagType.ANGLER)));
-        TREASURE_BAGS.put(TreasureBagType.ELDER_GUARDIAN, ITEMS.register("elder_guardian_treasure_bag", () -> new TreasureBagItem(TreasureBagType.ELDER_GUARDIAN)));
-        TREASURE_BAGS.put(TreasureBagType.ENDER_DRAGON, ITEMS.register("ender_dragon_treasure_bag", () -> new TreasureBagItem(TreasureBagType.ENDER_DRAGON)));
-        TREASURE_BAGS.put(TreasureBagType.PILLAGER, ITEMS.register("pillager_treasure_bag", () -> new TreasureBagItem(TreasureBagType.PILLAGER)));
-        TREASURE_BAGS.put(TreasureBagType.WARDEN, ITEMS.register("warden_treasure_bag", () -> new TreasureBagItem(TreasureBagType.WARDEN)));
-        TREASURE_BAGS.put(TreasureBagType.WITHER, ITEMS.register("wither_treasure_bag", () -> new TreasureBagItem(TreasureBagType.WITHER)));
-        TREASURE_BAGS.put(TreasureBagType.ELDER, ITEMS.register("elder_treasure_bag", () -> new TreasureBagItem(TreasureBagType.ELDER)));
+        TREASURE_BAGS.put(TreasureBagType.ANGLER, ITEMS.registerItem("angler_treasure_bag", properties -> new TreasureBagItem(TreasureBagType.ANGLER, properties)));
+        TREASURE_BAGS.put(TreasureBagType.ELDER_GUARDIAN, ITEMS.registerItem("elder_guardian_treasure_bag", properties -> new TreasureBagItem(TreasureBagType.ELDER_GUARDIAN, properties)));
+        TREASURE_BAGS.put(TreasureBagType.ENDER_DRAGON, ITEMS.registerItem("ender_dragon_treasure_bag", properties -> new TreasureBagItem(TreasureBagType.ENDER_DRAGON, properties)));
+        TREASURE_BAGS.put(TreasureBagType.PILLAGER, ITEMS.registerItem("pillager_treasure_bag", properties -> new TreasureBagItem(TreasureBagType.PILLAGER, properties)));
+        TREASURE_BAGS.put(TreasureBagType.WARDEN, ITEMS.registerItem("warden_treasure_bag", properties -> new TreasureBagItem(TreasureBagType.WARDEN, properties)));
+        TREASURE_BAGS.put(TreasureBagType.WITHER, ITEMS.registerItem("wither_treasure_bag", properties -> new TreasureBagItem(TreasureBagType.WITHER, properties)));
+        TREASURE_BAGS.put(TreasureBagType.ELDER, ITEMS.registerItem("elder_treasure_bag", properties -> new TreasureBagItem(TreasureBagType.ELDER, properties)));
     }
 
     public BetterDifficultyMod(IEventBus modEventBus, ModContainer modContainer) {

@@ -22,7 +22,7 @@ public final class FabricDifficultyCommands {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(
                 Commands.literal("betterdifficulty")
-                    .requires(source -> source.hasPermission(2))
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                     .then(Commands.literal("stage")
                         .then(Commands.literal("get")
                             .executes(context -> getStage(context.getSource())))

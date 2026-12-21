@@ -3,9 +3,10 @@ package net.taczer.betterdifficulty.common.spawn;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 
 public final class PlayerZombie {
@@ -17,13 +18,13 @@ public final class PlayerZombie {
      * ground keep vanilla behaviour and always drop.
      */
     public static void spawn(ServerPlayer deadPlayer) {
-        ServerLevel level = deadPlayer.serverLevel();
-        Zombie zombie = EntityType.ZOMBIE.create(level);
+        ServerLevel level = deadPlayer.level();
+        Zombie zombie = EntityType.ZOMBIE.create(level, EntitySpawnReason.EVENT);
         if (zombie == null) {
             return;
         }
 
-        zombie.moveTo(deadPlayer.getX(), deadPlayer.getY(), deadPlayer.getZ(), deadPlayer.getYRot(), 0.0f);
+        zombie.snapTo(deadPlayer.getX(), deadPlayer.getY(), deadPlayer.getZ(), deadPlayer.getYRot(), 0.0f);
         zombie.setCustomName(Component.literal(deadPlayer.getName().getString() + "'s Revenge"));
         zombie.setCustomNameVisible(true);
         zombie.setCanPickUpLoot(true);

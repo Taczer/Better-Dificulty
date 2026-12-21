@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "net.taczer.betterdifficulty.common.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "mixins": [
     "MixinDifficultyInstance",
@@ -11,8 +11,8 @@
   "client": [
     "MixinClientLevel",
     "MixinFogRenderer",
-    "MixinLevelRenderer",
-    "MixinLightTexture"
+    "MixinSkyRenderer",
+    "MixinLightmapRenderStateExtractor"
   ],
   "injectors": {
     "defaultRequire": 1
